@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prince | Scale Your Business</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #030303;
+            --accent: #8b5cf6;
+            --accent-glow: rgba(139, 92, 246, 0.35);
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+        
+        h1, h2, h3, h4, .font-syne {
+            font-family: 'Syne', sans-serif;
+        }
+
+        /* Grain Overlay */
+        .noise {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Ambient Glowing Follower Light */
+        .ambient-glow {
+            position: fixed;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 6px; height: 6px; background-color: var(--accent);
+        }
+        .cursor-outline {
+            width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.3);
+            transition: width 0.3s, height 0.3s, background-color 0.3s, border-color 0.3s;
+        }
+
+        /* Floating Interactive Badge Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(1.5deg); }
+        }
+        .floating-badge {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+
+        /* Marquee Animation */
+        .marquee-container {
+            display: flex;
+            width: fit-content;
+            animation: marquee 18s linear infinite;
+        }
+        @keyframes marquee {
+            to { transform: translateX(-50%); }
+        }
+
+        /* Hollow Outline Text */
+        .text-outline {
+            color: transparent;
+            -webkit-text-stroke: 1.5px rgba(255,255,255,0.35);
+            transition: all 0.3s ease;
+        }
+        .text-outline:hover {
+            color: white;
+            -webkit-text-stroke: 1.5px transparent;
+        }
+
+        /* Bento Cards */
+        .bento-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+            border: 1px solid rgba(255,255,255,0.07);
+            backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .bento-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(139, 92, 246, 0.5);
+            box-shadow: 0 12px 35px -10px var(--accent-glow);
+        }
+
+        /* FAQ Accordion Styling */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0, 1, 0, 1);
+        }
+        .faq-item.active .faq-answer {
+            max-height: 250px;
+            transition: max-height 0.4s cubic-bezier(0.99, 0, 0.01, 1);
+        }
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-600 selection:text-white">
+
+    <div class="noise"></div>
+    <div class="ambient-glow"></div>
+
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <header class="fixed top-0 w-full z-40 px-6 md:px-12 py-5 backdrop-blur-md bg-black/40 border-b border-white/5 flex justify-between items-center">
+        <a href="#home" class="text-xl md:text-2xl font-syne font-extrabold tracking-tighter">
+            PRINCE<span class="text-purple-500">.</span>
+        </a>
+        
+        <nav class="hidden md:flex items-center space-x-8 text-xs uppercase tracking-widest font-semibold text-gray-300">
+            <a href="#home" class="hover:text-purple-400 transition-colors">Home</a>
+            <a href="#services" class="hover:text-purple-400 transition-colors">Services</a>
+            <a href="#pricing" class="hover:text-purple-400 transition-colors">Pricing</a>
+            <a href="#faq" class="hover:text-purple-400 transition-colors">FAQ</a>
+            <a href="#contact" class="hover:text-purple-400 transition-colors">Request Call</a>
+        </nav>
+
+        <a href="mailto:Princepal799535@gmail.com" class="px-5 py-2 border border-purple-500/40 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-purple-600 hover:text-white transition-all duration-300">
+            Email Me
+        </a>
+    </header>
+
+    <section id="home" class="min-h-screen flex flex-col justify-center px-6 md:px-16 pt-28 pb-16 relative z-10">
+        <div class="max-w-6xl mx-auto w-full relative">
+            
+            <div class="floating-badge hidden lg:flex items-center gap-3 absolute -top-4 right-10 z-20 px-5 py-3 rounded-2xl bento-card border border-purple-500/40 shadow-xl">
+                <div class="w-3 h-3 rounded-full bg-green-500 animate-ping"></div>
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Status</div>
+                    <div class="text-xs font-syne font-bold text-white">Accepting New Campaigns</div>
+                </div>
+            </div>
+
+            <div class="reveal-up mb-6">
+                <span class="px-4 py-1.5 border border-purple-500/40 bg-purple-500/10 rounded-full text-purple-400 text-xs font-bold tracking-[0.2em] uppercase">
+                    Stop Wasting Ad Spend
+                </span>
+            </div>
+            
+            <h1 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] font-syne font-extrabold tracking-tighter uppercase mb-8">
+                Your Competitors<br>
+                <span class="text-outline">Are Stealing Your</span><br>
+                <span class="text-purple-500">Highest-Paying Clients.</span>
+            </h1>
+
+            <p class="text-gray-300 max-w-2xl text-base sm:text-lg leading-relaxed mb-10 reveal-up">
+                I build high-converting ad funnels, rank local businesses #1 on Google, and deploy automated WhatsApp sequences that turn silent scrollers into paying customers.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center reveal-up">
+                <a href="#contact" class="px-8 py-4 bg-purple-600 hover:bg-purple-700 text-white font-syne font-bold rounded-full transition text-center shadow-lg shadow-purple-600/30">
+                    Get Free Strategy Request
+                </a>
+                <a href="mailto:Princepal799535@gmail.com" class="px-8 py-4 border border-white/20 hover:border-purple-500 rounded-full text-gray-300 hover:text-white transition text-center font-medium">
+                    Princepal799535@gmail.com
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="py-6 bg-purple-950/20 border-y border-white/5 overflow-hidden flex whitespace-nowrap">
+        <div class="marquee-container text-2xl sm:text-4xl md:text-5xl font-syne font-extrabold uppercase tracking-tighter">
+            <span class="px-6 text-outline">META ADS</span> <span class="px-3 text-purple-500">✦</span>
+            <span class="px-6">LOCAL SEO</span> <span class="px-3 text-purple-500">✦</span>
+            <span class="px-6 text-outline">GOOGLE ADS</span> <span class="px-3 text-purple-500">✦</span>
+            <span class="px-6">WHATSAPP FUNNELS</span> <span class="px-3 text-purple-500">✦</span>
+            <span class="px-6 text-outline">GMB RANKING</span> <span class="px-3 text-purple-500">✦</span>
+            <span class="px-6 text-outline">META ADS</span> <span class="px-3 text-purple-500">✦</span>
+            <span class="px-6">LOCAL SEO</span> <span class="px-3 text-purple-500">✦</span>
+            <span class="px-6 text-outline">GOOGLE ADS</span> <span class="px-3 text-purple-500">✦</span>
+            <span class="px-6">WHATSAPP FUNNELS</span> <span class="px-3 text-purple-500">✦</span>
+            <span class="px-6 text-outline">GMB RANKING</span> <span class="px-3 text-purple-500">✦</span>
+        </div>
+    </div>
+
+    <section id="services" class="py-24 px-6 md:px-16 max-w-6xl mx-auto">
+        <div class="mb-16 reveal-up">
+            <h2 class="text-xs uppercase tracking-[0.2em] text-purple-400 font-bold mb-3">Targeted Growth</h2>
+            <h3 class="text-3xl sm:text-5xl font-syne font-bold">Services & <span class="text-gray-500">Capabilities</span></h3>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bento-card p-8 rounded-2xl md:col-span-2 reveal-up">
+                <div class="text-2xl text-purple-400 mb-4">⚡</div>
+                <h3 class="text-2xl font-syne font-bold mb-3">Facebook & Instagram Marketing</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Laser-targeted ad creatives, copywriting, and audience building designed to generate immediate buyer inquiries.</p>
+            </div>
+            
+            <div class="bento-card p-8 rounded-2xl reveal-up">
+                <div class="text-2xl text-green-400 mb-4">💬</div>
+                <h3 class="text-2xl font-syne font-bold mb-3">WhatsApp Marketing</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Direct messaging workflows and auto-replies to close leads right inside WhatsApp.</p>
+            </div>
+
+            <div class="bento-card p-8 rounded-2xl reveal-up border-purple-500/40 bg-purple-950/20 md:col-span-2">
+                <span class="px-3 py-1 bg-purple-500/20 text-purple-300 text-xs font-semibold rounded-full uppercase tracking-wide">Most Requested Bundle</span>
+                <h3 class="text-2xl sm:text-4xl font-syne font-bold my-4">GMB + Local SEO + Google Ads + FB/IG</h3>
+                <p class="text-gray-300 text-sm leading-relaxed mb-6">Complete digital presence domination. Own top local search results on Google while simultaneously scaling targeted Meta ads.</p>
+                <div class="flex flex-wrap gap-2 text-xs text-purple-300">
+                    <span class="px-3 py-1 bg-white/5 rounded-md">Google Business Profile</span>
+                    <span class="px-3 py-1 bg-white/5 rounded-md">Local SEO</span>
+                    <span class="px-3 py-1 bg-white/5 rounded-md">Ad Funnel Scaling</span>
+                </div>
+            </div>
+
+            <div class="bento-card p-8 rounded-2xl reveal-up">
+                <div class="text-2xl text-blue-400 mb-4">📍</div>
+                <h3 class="text-2xl font-syne font-bold mb-3">Google Ads & Local SEO</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Capture ready-to-buy customers at the exact moment they search for your services online.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="py-24 px-6 md:px-16 max-w-6xl mx-auto border-t border-white/5">
+        <div class="text-center mb-16 reveal-up">
+            <h2 class="text-xs uppercase tracking-[0.2em] text-purple-400 font-bold mb-3">Clear Investment</h2>
+            <h3 class="text-3xl sm:text-5xl font-syne font-bold">Pricing <span class="text-gray-500">Categories</span></h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bento-card p-8 rounded-2xl flex flex-col reveal-up">
+                <div class="uppercase tracking-widest text-xs text-gray-400 font-bold mb-2">Sprint Audit</div>
+                <h3 class="text-2xl font-syne font-bold mb-2">1 Day</h3>
+                <div class="text-4xl font-syne font-black text-white mb-6">₹499</div>
+                <ul class="space-y-3 text-gray-400 text-sm mb-8 flex-grow">
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> Full Profile & Ad Audit</li>
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> Quick Action Funnel Strategy</li>
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> Instant Recommendations</li>
+                </ul>
+                <a href="#contact" class="w-full py-3 text-center border border-white/20 rounded-full hover:bg-white hover:text-black transition text-sm font-medium">Choose 1-Day Plan</a>
+            </div>
+
+            <div class="bento-card p-8 rounded-2xl flex flex-col reveal-up border-purple-500/50 bg-purple-950/10 relative">
+                <span class="absolute top-0 right-0 bg-purple-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider">Popular</span>
+                <div class="uppercase tracking-widest text-xs text-purple-400 font-bold mb-2">Growth Sprint</div>
+                <h3 class="text-2xl font-syne font-bold mb-2">1 Week</h3>
+                <div class="text-4xl font-syne font-black text-white mb-6">₹3,999</div>
+                <ul class="space-y-3 text-gray-300 text-sm mb-8 flex-grow">
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> Campaign Setup (Meta & Google)</li>
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> 7 Days Campaign Monitoring</li>
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> GMB & Local SEO Boost</li>
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> Basic WhatsApp Sequence</li>
+                </ul>
+                <a href="#contact" class="w-full py-3 text-center bg-purple-600 text-white rounded-full hover:bg-purple-700 transition text-sm font-medium shadow-md shadow-purple-600/30">Choose 1-Week Plan</a>
+            </div>
+
+            <div class="bento-card p-8 rounded-2xl flex flex-col reveal-up">
+                <div class="uppercase tracking-widest text-xs text-gray-400 font-bold mb-2">Full Domination</div>
+                <h3 class="text-2xl font-syne font-bold mb-2">4 Weeks</h3>
+                <div class="text-4xl font-syne font-black text-white mb-6">₹5,999</div>
+                <ul class="space-y-3 text-gray-400 text-sm mb-8 flex-grow">
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> Ultimate Bundle Included</li>
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> 30 Days Full Optimization</li>
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> Creative Tweaks & Scaling</li>
+                    <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> Priority Support</li>
+                </ul>
+                <a href="#contact" class="w-full py-3 text-center border border-white/20 rounded-full hover:bg-white hover:text-black transition text-sm font-medium">Choose 4-Week Plan</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq" class="py-24 px-6 max-w-4xl mx-auto border-t border-white/5">
+        <div class="mb-14 text-center reveal-up">
+            <h2 class="text-xs uppercase tracking-[0.2em] text-purple-400 font-bold mb-3">Clear Answers</h2>
+            <h3 class="text-3xl sm:text-5xl font-syne font-bold">Frequently Asked <span class="text-gray-500">Questions</span></h3>
+        </div>
+
+        <div class="space-y-4">
+            <div class="faq-item bento-card p-6 rounded-xl cursor-pointer">
+                <div class="flex justify-between items-center font-syne font-bold text-base sm:text-lg">
+                    <span>How fast will my ad campaigns go live?</span>
+                    <span class="faq-icon text-xl text-purple-400 transition-transform duration-300">+</span>
+                </div>
+                <div class="faq-answer text-gray-400 text-sm mt-3">
+                    Once we confirm your business goals and get necessary account permissions, campaigns are built and submitted for review within 24 to 48 hours.
+                </div>
+            </div>
+
+            <div class="faq-item bento-card p-6 rounded-xl cursor-pointer">
+                <div class="flex justify-between items-center font-syne font-bold text-base sm:text-lg">
+                    <span>Are ad platform budgets included in your prices?</span>
+                    <span class="faq-icon text-xl text-purple-400 transition-transform duration-300">+</span>
+                </div>
+                <div class="faq-answer text-gray-400 text-sm mt-3">
+                    No. The plan pricing covers strategy, ad creation, funnel building, and management. You pay your preferred ad budget directly to Google or Meta.
+                </div>
+            </div>
+
+            <div class="faq-item bento-card p-6 rounded-xl cursor-pointer">
+                <div class="flex justify-between items-center font-syne font-bold text-base sm:text-lg">
+                    <span>Which plan gives the best results for local businesses?</span>
+                    <span class="faq-icon text-xl text-purple-400 transition-transform duration-300">+</span>
+                </div>
+                <div class="faq-answer text-gray-400 text-sm mt-3">
+                    The 1-Week (₹3,999) or 4-Week (₹5,999) plan featuring our GMB + Local SEO + Google Ads bundle provides the best ROI for driving call inquiries and store visits.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-24 px-6 max-w-4xl mx-auto border-t border-white/5">
+        <div class="text-center mb-12 reveal-up">
+            <h2 class="text-xs uppercase tracking-[0.2em] text-purple-400 font-bold mb-3">Quick Lead Request</h2>
+            <h3 class="text-3xl sm:text-5xl font-syne font-bold mb-4">Submit Your <span class="text-purple-500">Service Request</span></h3>
+            <p class="text-gray-400 text-sm max-w-md mx-auto">Fill out this quick form and I will get back to you directly.</p>
+        </div>
+
+        <form class="bento-card p-8 md:p-10 rounded-2xl space-y-6 reveal-up" onsubmit="event.preventDefault(); alert('Request received! Prince will contact you shortly.');">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs text-gray-400 uppercase tracking-wider mb-2 font-medium">Your Name</label>
+                    <input type="text" placeholder="John Doe" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500 transition">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 uppercase tracking-wider mb-2 font-medium">WhatsApp / Phone</label>
+                    <input type="tel" placeholder="+91 9876543210" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500 transition">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs text-gray-400 uppercase tracking-wider mb-2 font-medium">Service Needed</label>
+                    <select class="w-full bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500 transition">
+                        <option value="bundle">GMB + Local SEO + Google Ads + FB/IG Bundle</option>
+                        <option value="meta">Facebook & Instagram Ads</option>
+                        <option value="google">Google Ads & Local SEO</option>
+                        <option value="whatsapp">WhatsApp Marketing Funnels</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 uppercase tracking-wider mb-2 font-medium">Target Plan</label>
+                    <select class="w-full bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500 transition">
+                        <option value="499">1 Day Audit (₹499)</option>
+                        <option value="3999">1 Week Sprint (₹3,999)</option>
+                        <option value="5999">4 Weeks Domination (₹5,999)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs text-gray-400 uppercase tracking-wider mb-2 font-medium">Brief Business Goal</label>
+                <textarea rows="3" placeholder="Tell me about your business and goals..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500 transition"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-4 bg-purple-600 hover:bg-purple-700 text-white font-syne font-bold rounded-xl transition shadow-lg shadow-purple-600/30">
+                Submit Request
+            </button>
+        </form>
+    </section>
+
+    <footer class="py-12 px-6 text-center border-t border-white/5 text-gray-500 text-xs">
+        <p class="mb-2">Direct Email: <a href="mailto:Princepal799535@gmail.com" class="text-purple-400 font-bold hover:underline">Princepal799535@gmail.com</a></p>
+        <p>© 2026 Prince Digital. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // 1. Lenis Smooth Scroll Setup
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smooth: true
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // GSAP ScrollTrigger Sync
+        gsap.registerPlugin(ScrollTrigger);
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0, 0);
+
+        // 2. Custom Cursor & Ambient Glow Follower
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        const ambientGlow = document.querySelector('.ambient-glow');
+        
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            if (cursorDot && cursorOutline) {
+                cursorDot.style.left = `${posX}px`;
+                cursorDot.style.top = `${posY}px`;
+                
+                cursorOutline.animate({
+                    left: `${posX}px`,
+                    top: `${posY}px`
+                }, { duration: 180, fill: "forwards" });
+            }
+
+            if (ambientGlow) {
+                ambientGlow.style.left = `${posX}px`;
+                ambientGlow.style.top = `${posY}px`;
+            }
+        });
+
+        // 3. GSAP Reveal Animations
+        gsap.utils.toArray('.reveal-up').forEach((element) => {
+            gsap.fromTo(element, 
+                { y: 40, opacity: 0 }, 
+                {
+                    y: 0, 
+                    opacity: 1,
+                    duration: 0.8,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: element,
+                        start: "top 85%",
+                    }
+                }
+            );
+        });
+
+        // 4. FAQ Accordion Logic
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
